@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI工作坊教學確認清單</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+        :root {
+            /* 清爽藍調 (預設) */
+            --bg-color: #e2e8f0;
+            --container-bg: #f8fafc;
+            --text-color: #1a202c;
+            --secondary-text-color: #4a5568;
+            --primary-color: #3b82f6;
+            --secondary-color: #6b7280;
+
+            /* 溫暖大地
+            --bg-color: #f7f3e9;
+            --container-bg: #fffcf5;
+            --text-color: #3d342f;
+            --secondary-text-color: #8c7f76;
+            --primary-color: #e8a04f;
+            --secondary-color: #a3958c;
+            */
+
+            /* 活力日落
+            --bg-color: #fce7f3;
+            --container-bg: #fff5f8;
+            --text-color: #4a2d3b;
+            --secondary-text-color: #8c6a7e;
+            --primary-color: #f97316;
+            --secondary-color: #d1519a;
+            */
+
+            /* 簡約黑白
+            --bg-color: #f1f5f9;
+            --container-bg: #ffffff;
+            --text-color: #1f2937;
+            --secondary-text-color: #6b7280;
+            --primary-color: #1f2937;
+            --secondary-color: #d1d5db;
+            */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+        }
+        .container-bg {
+            background-color: var(--container-bg);
+        }
+        .text-color-primary {
+            color: var(--text-color);
+        }
+        .text-color-secondary {
+            color: var(--secondary-text-color);
+        }
+        .progress-bar-container {
+            height: 12px;
+            background-color: #cbd5e1;
+            border-radius: 9999px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            transition: width 0.5s ease-in-out;
+            box-shadow: 0 1px 3px 0 rgba(59, 130, 246, 0.5);
+            border-radius: 9999px;
+        }
+        .checkbox-container {
+            transition: all 0.2s ease-in-out;
+            background-color: var(--container-bg);
+            padding: 1.25rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e5e7eb;
+        }
+        .checkbox-container:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            background-color: var(--bg-color);
+        }
+        input[type="checkbox"]:checked + label {
+            text-decoration: line-through;
+            color: var(--secondary-text-color);
+            opacity: 0.8;
+        }
+        input[type="checkbox"] {
+            accent-color: var(--primary-color);
+            cursor: pointer;
+            transform: scale(1.2);
+        }
+        .quiz-button {
+            transition: all 0.2s ease-in-out;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .link-item a {
+            color: var(--primary-color);
+            text-decoration: underline;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        .link-item a:hover {
+            color: var(--text-color);
+        }
+        .summary-label {
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="max-w-2xl w-full container-bg rounded-2xl shadow-xl p-8">
+        <h1 class="text-3xl font-bold text-center text-color-primary mb-2">AI工作坊教學確認清單</h1>
+        <p class="text-center text-color-secondary mb-6">點選項目以追蹤您的進度</p>
+
+        <!-- 進度條 -->
+        <div class="mb-8">
+            <div class="flex justify-between text-sm font-medium text-color-secondary mb-1">
+                <span>進度</span>
+                <span id="progress-text">0% 完成</span>
+            </div>
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- 清單容器 -->
+        <div id="checklist-container" class="space-y-4">
+            <!-- 動態生成的清單項目將在此處顯示 -->
+        </div>
+        
+        <!-- 重設按鈕 -->
+        <div class="mt-8 text-center">
+            <button id="reset-button" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-xl shadow-md transition-all duration-300">
+                重設清單
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 教學大綱清單項目
+            const workshopItems = [
+                {
+                    title: "Part 1: AI 軟體分類 + agent",
+                    subItems: [
+                        { text: "你是否已經看過所有軟體分類？", type: "checkbox" },
+                        { text: "回答隨機軟體的功用", type: "quiz" }
+                    ]
+                },
+                {
+                    title: "Part 2: AI 音樂影片生成工作坊",
+                    subItems: [
+                        { text: "你的正面數位人生成好了嗎？", type: "checkbox" },
+                        { text: "你自己的聲音錄好了嗎？(20秒音檔）", type: "checkbox" },
+                        { text: "你想好自己要生成的歌之主題了嗎？", type: "checkbox" },
+                        { text: "前往 Google 表單上傳圖片與音檔", type: "link", url: "https://docs.google.com/forms/d/e/1FAIpQLSdqrTv0djGTQxFq6FCJQvaSnT6yxAy0scCod8Q_I5_leXCufw/viewform?usp=header" }
+                    ]
+                },
+                {
+                    title: "Part 3: 程式魔法之旅",
+                    subItems: [
+                        { text: "前往 Google 表單回覆網頁主題與架構", type: "link", url: "https://docs.google.com/forms/d/e/1FAIpQLSdqrTv0djGTQxFq6FCJQvaSnT6yxAy0scCod8Q_I5_leXCufw/viewform?usp=header" }
+                    ]
+                }
+            ];
+
+            // 測驗題目來源
+            const aiTools = [
+                { name: "Grok", category: "AI 基礎模型" },
+                { name: "DeepSeek", category: "AI 基礎模型" },
+                { name: "Copilot", category: "AI 基礎模型" },
+                { name: "Qwen", category: "AI 基礎模型" },
+                { name: "MiniMax", category: "AI 基礎模型" },
+                { name: "Mistral AI", category: "AI 基礎模型" },
+                { name: "Meta AI", category: "AI 基礎模型" },
+                { name: "ChatGPT", category: "AI 基礎模型" },
+                { name: "Claude", category: "AI 基礎模型" },
+                { name: "Gemini (Google)", category: "AI 基礎模型" },
+                { name: "Manus AI", category: "AI Agent" },
+                { name: "AutoGPT", category: "AI Agent" },
+                { name: "AgentGPT", category: "AI Agent" },
+                { name: "BabyAGI", category: "AI Agent" },
+                { name: "Cognosys AI", category: "AI Agent" },
+                { name: "GPT-4o (OpenAI)", category: "AI Agent" },
+                { name: "Claude 3 (Anthropic)", category: "AI Agent" },
+                { name: "Gemini (Google)", category: "AI Agent" },
+                { name: "Llama 3 (Meta)", category: "AI Agent" },
+                { name: "Krea", category: "AI 圖像生成" },
+                { name: "Ideogram", category: "AI 圖像生成" },
+                { name: "Adobe Firefly", category: "AI 圖像生成" },
+                { name: "Recraft", category: "AI 圖像生成" },
+                { name: "Canva AI", category: "AI 圖像生成" },
+                { name: "Pebblely", category: "AI 圖像生成" },
+                { name: "Perplexity (Image Gen)", category: "AI 圖像生成" },
+                { name: "Midjourney", category: "AI 圖像生成" },
+                { name: "Imagen 3 (Google)", category: "AI 圖像生成" },
+                { name: "Stable Diffusion", category: "AI 圖像生成" },
+                { name: "Leonardo AI", category: "AI 圖像生成" },
+                { name: "Tensor Art", category: "AI 圖像生成" },
+                { name: "Elevenlabs", category: "AI 語音生成" },
+                { name: "Fish Audio", category: "AI 語音生成" },
+                { name: "Minimax Audio", category: "AI 語音生成" },
+                { name: "Suno", category: "AI 音樂生成" },
+                { name: "Mureka", category: "AI 音樂生成" },
+                { name: "Riffusion", category: "AI 音樂生成" },
+                { name: "RunwayML", category: "AI 影像生成" },
+                { name: "Pika", category: "AI 影像生成" },
+                { name: "Hailuo", category: "AI 影像生成" },
+                { name: "AutoReels", category: "AI 影像生成" },
+                { name: "Invideo", category: "AI 影像生成" },
+                { name: "Hunyuan", category: "AI 影像生成" },
+                { name: "Google Veo", category: "AI 影像生成" },
+                { name: "Sora", category: "AI 影像生成" },
+                { name: "Pictory", category: "AI 影像生成" },
+                { name: "Hedra", category: "影音對嘴AI" },
+                { name: "HeyGen", category: "影音對嘴AI" },
+                { name: "Kling", category: "影音對嘴AI" },
+                { name: "即夢 AI", category: "影音對嘴AI" },
+                { name: "Readdy", category: "AI 生產力" },
+                { name: "Gamma", category: "AI 生產力" },
+                { name: "Beautiful", category: "AI 生產力" },
+                { name: "Felo", category: "AI 生產力" },
+                { name: "豆包 AI", category: "AI 生產力" },
+                { name: "Perplexity", category: "AI 生產力" },
+                { name: "NotebookLM", category: "AI 生產力" },
+                { name: "POE", category: "AI 生產力" },
+                { name: "MeetGeek", category: "AI 生產力" },
+                { name: "Fathom", category: "AI 生產力" },
+                { name: "Trello", category: "AI 生產力" },
+                { name: "Zapier", category: "AI 自動化" },
+                { name: "Make", category: "AI 自動化" },
+                { name: "N8N", category: "AI 自動化" },
+                { name: "Relevance AI", category: "AI 自動化" },
+                { name: "Gumloop", category: "AI 自動化" },
+                { name: "IFTTT", category: "AI 自動化" },
+                { name: "Pabbly Connect", category: "AI 自動化" },
+                { name: "Bardeen AI", category: "AI 自動化" },
+                { name: "Flora AI", category: "AI 自動化" },
+                { name: "ActivePieces", category: "AI 自動化" },
+                { name: "Writesonic", category: "AI 行銷" },
+                { name: "Apollo", category: "AI 行銷" },
+                { name: "Octoparse", category: "AI 行銷" },
+                { name: "Browse AI", category: "AI 行銷" },
+                { name: "SocialBee", category: "AI 行銷" },
+                { name: "AdCreative AI", category: "AI 行銷" },
+                { name: "Keyword Insights", category: "AI 行銷" },
+                { name: "Ahrefs", category: "AI 行銷" },
+                { name: "Semrush", category: "AI 行銷" },
+                { name: "Surfer SEO", category: "AI 行銷" }
+            ];
+            
+            // 固定的分類清單
+            const categories = ["AI 基礎模型", "AI Agent", "AI 圖像生成", "AI 語音生成", "AI 音樂生成", "AI 影像生成", "影音對嘴AI", "AI 生產力", "AI 行銷", "AI 自動化"];
+
+            const checklistContainer = document.getElementById('checklist-container');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const resetButton = document.getElementById('reset-button');
+
+            let checkedState = JSON.parse(localStorage.getItem('workshopChecklist')) || {};
+            let currentQuizTool = null;
+
+            const renderChecklist = () => {
+                checklistContainer.innerHTML = '';
+                workshopItems.forEach((item, index) => {
+                    const itemId = `item-${index}`;
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'checkbox-container';
+
+                    if (item.subItems.length > 0) {
+                        const details = document.createElement('details');
+                        details.className = 'details-container';
+                        
+                        const summary = document.createElement('summary');
+                        summary.className = 'flex items-center p-4 cursor-pointer focus:outline-none -m-4';
+                        
+                        const allSubItemsChecked = item.subItems.every((subItem, subIndex) => {
+                            const subItemId = `${itemId}-sub-${subIndex}`;
+                            return checkedState[subItemId] || false;
+                        });
+                        
+                        summary.innerHTML = `
+                            <input type="checkbox" id="${itemId}" class="h-5 w-5 rounded cursor-pointer mr-4" ${allSubItemsChecked ? 'checked' : ''}>
+                            <label for="${itemId}" class="text-color-primary text-lg summary-label select-none cursor-pointer">${item.title}</label>
+                        `;
+
+                        // Event listener for the main item checkbox
+                        summary.querySelector('input').addEventListener('change', (e) => {
+                            const isParentChecked = e.target.checked;
+                            item.subItems.forEach((subItem, subIndex) => {
+                                const subItemId = `${itemId}-sub-${subIndex}`;
+                                const subCheckbox = document.getElementById(subItemId);
+                                if (subCheckbox) {
+                                    subCheckbox.checked = isParentChecked;
+                                    checkedState[subItemId] = isParentChecked;
+                                }
+                            });
+                            localStorage.setItem('workshopChecklist', JSON.stringify(checkedState));
+                            updateProgress();
+                        });
+
+                        details.appendChild(summary);
+
+                        const subList = document.createElement('div');
+                        subList.className = 'pl-10 pt-4 space-y-4';
+                        item.subItems.forEach((subItem, subIndex) => {
+                            const subItemId = `${itemId}-sub-${subIndex}`;
+                            const isSubChecked = checkedState[subItemId] || false;
+                            
+                            const subItemDiv = document.createElement('div');
+                            subItemDiv.className = 'flex items-center';
+
+                            if (subItem.type === "quiz") {
+                                subItemDiv.className = 'flex flex-col items-start space-y-2 w-full';
+                                const quizPromptDiv = document.createElement('div');
+                                quizPromptDiv.className = 'flex items-center w-full';
+                                quizPromptDiv.innerHTML = `
+                                    <input type="checkbox" id="${subItemId}" class="h-4 w-4 rounded cursor-pointer" ${isSubChecked ? 'checked' : ''} disabled>
+                                    <label for="${subItemId}" class="ml-2 text-color-secondary text-sm font-medium select-none cursor-pointer">${subItem.text}</label>
+                                `;
+                                subList.appendChild(quizPromptDiv);
+
+                                if (!isSubChecked) {
+                                    const quizContainer = document.createElement('div');
+                                    quizContainer.className = 'bg-gray-100 p-4 rounded-xl w-full flex flex-col space-y-2';
+                                    
+                                    const quizQuestionText = document.createElement('p');
+                                    quizQuestionText.className = 'text-sm text-gray-600';
+                                    quizQuestionText.textContent = "點擊下方按鈕開始測驗：";
+                                    quizContainer.appendChild(quizQuestionText);
+
+                                    const startButton = document.createElement('button');
+                                    startButton.textContent = "開始測驗";
+                                    startButton.className = 'quiz-button bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full shadow-md';
+                                    startButton.addEventListener('click', () => {
+                                        const randomIndex = Math.floor(Math.random() * aiTools.length);
+                                        currentQuizTool = aiTools[randomIndex];
+                                        quizQuestionText.innerHTML = `AI軟體 <span class="font-bold text-blue-600">${currentQuizTool.name}</span> 是屬於哪種分類？`;
+                                        
+                                        const quizSelect = quizContainer.querySelector('select');
+                                        if (quizSelect) quizSelect.style.display = 'block';
+                                        const submitButton = quizContainer.querySelector('button.submit-quiz');
+                                        if (submitButton) submitButton.style.display = 'inline-block';
+                                        startButton.style.display = 'none';
+                                    });
+                                    quizContainer.appendChild(startButton);
+
+                                    const answerSelect = document.createElement('select');
+                                    answerSelect.className = 'mt-2 p-2 w-full rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors';
+                                    answerSelect.style.display = 'none';
+                                    
+                                    const defaultOption = document.createElement('option');
+                                    defaultOption.value = "";
+                                    defaultOption.textContent = "請選擇一個分類...";
+                                    answerSelect.appendChild(defaultOption);
+
+                                    categories.forEach(category => {
+                                        const option = document.createElement('option');
+                                        option.value = category;
+                                        option.textContent = category;
+                                        answerSelect.appendChild(option);
+                                    });
+                                    quizContainer.appendChild(answerSelect);
+
+                                    const submitButton = document.createElement('button');
+                                    submitButton.textContent = '提交答案';
+                                    submitButton.className = 'quiz-button bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-full shadow-md mt-2 submit-quiz';
+                                    submitButton.style.display = 'none';
+                                    submitButton.addEventListener('click', () => {
+                                        const userAnswer = answerSelect.value.trim();
+                                        if (currentQuizTool) {
+                                            const correctAnswer = currentQuizTool.category;
+                                            const feedbackDiv = quizContainer.querySelector('#quiz-feedback');
+    
+                                            if (userAnswer === correctAnswer) {
+                                                feedbackDiv.textContent = "回答正確！太棒了！";
+                                                feedbackDiv.className = "text-green-600 font-bold mt-2";
+                                                
+                                                checkedState[subItemId] = true;
+                                                localStorage.setItem('workshopChecklist', JSON.stringify(checkedState));
+                                                
+                                                const quizCheckbox = document.getElementById(subItemId);
+                                                if (quizCheckbox) {
+                                                    quizCheckbox.checked = true;
+                                                }
+                                                updateProgress();
+                                            } else {
+                                                feedbackDiv.textContent = `回答錯誤，正確答案是「${currentQuizTool.category}」。請再試一次！`;
+                                                feedbackDiv.className = "text-red-600 font-bold mt-2";
+                                            }
+                                        }
+                                    });
+                                    quizContainer.appendChild(submitButton);
+
+                                    const feedbackDiv = document.createElement('div');
+                                    feedbackDiv.id = 'quiz-feedback';
+                                    quizContainer.appendChild(feedbackDiv);
+
+                                    subList.appendChild(quizContainer);
+                                }
+                            } else if (subItem.type === "link") {
+                                subItemDiv.className = 'flex items-center';
+                                subItemDiv.innerHTML = `
+                                    <input type="checkbox" id="${subItemId}" class="h-4 w-4 rounded cursor-pointer" ${isSubChecked ? 'checked' : ''}>
+                                    <label for="${subItemId}" class="ml-2 text-color-secondary text-sm select-none cursor-pointer link-item">
+                                        <a href="${subItem.url}" target="_blank">${subItem.text}</a>
+                                    </label>
+                                `;
+                                subItemDiv.querySelector('input').addEventListener('change', () => {
+                                    checkedState[subItemId] = subItemDiv.querySelector('input').checked;
+                                    localStorage.setItem('workshopChecklist', JSON.stringify(checkedState));
+                                    updateProgress();
+                                });
+                                subList.appendChild(subItemDiv);
+                            } else { // Standard checkbox
+                                subItemDiv.innerHTML = `
+                                    <input type="checkbox" id="${subItemId}" class="h-4 w-4 rounded cursor-pointer" ${isSubChecked ? 'checked' : ''}>
+                                    <label for="${subItemId}" class="ml-2 text-color-secondary text-sm select-none cursor-pointer">${subItem.text}</label>
+                                `;
+                                subItemDiv.querySelector('input').addEventListener('change', () => {
+                                    checkedState[subItemId] = subItemDiv.querySelector('input').checked;
+                                    localStorage.setItem('workshopChecklist', JSON.stringify(checkedState));
+                                    updateProgress();
+                                });
+                                subList.appendChild(subItemDiv);
+                            }
+                        });
+                        details.appendChild(subList);
+                        itemDiv.appendChild(details);
+
+                    } else { // Simple item
+                        const isChecked = checkedState[itemId] || false;
+                        itemDiv.className = 'checkbox-container flex items-center bg-white p-4 rounded-xl shadow-sm border border-gray-200';
+                        itemDiv.innerHTML = `
+                            <input type="checkbox" id="${itemId}" class="h-5 w-5 rounded cursor-pointer" ${isChecked ? 'checked' : ''}>
+                            <label for="${itemId}" class="ml-4 text-color-primary text-lg font-bold select-none cursor-pointer">${item.title}</label>
+                        `;
+                        itemDiv.querySelector('input').addEventListener('change', (e) => {
+                            checkedState[itemId] = e.target.checked;
+                            localStorage.setItem('workshopChecklist', JSON.stringify(checkedState));
+                            updateProgress();
+                        });
+                    }
+                    
+                    checklistContainer.appendChild(itemDiv);
+                });
+            };
+
+            const updateProgress = () => {
+                let checkedCount = 0;
+                let totalCount = 0;
+
+                workshopItems.forEach((item, index) => {
+                    const itemId = `item-${index}`;
+                    totalCount++; // Count parent items
+                    
+                    if (item.subItems.length > 0) {
+                        item.subItems.forEach((subItem, subIndex) => {
+                            totalCount++; // Count sub-items
+                            const subItemId = `${itemId}-sub-${subIndex}`;
+                            if (checkedState[subItemId]) {
+                                checkedCount++;
+                            }
+                        });
+                    } else {
+                        if (checkedState[itemId]) {
+                            checkedCount++;
+                        }
+                    }
+                });
+
+                const progressPercentage = totalCount > 0 ? (checkedCount / totalCount) * 100 : 0;
+                progressBar.style.width = `${progressPercentage}%`;
+                progressText.textContent = `${Math.round(progressPercentage)}% 完成`;
+
+                // Update parent checkbox state based on sub-items
+                workshopItems.forEach((item, index) => {
+                    const itemId = `item-${index}`;
+                    if (item.subItems.length > 0) {
+                        const parentCheckbox = document.getElementById(itemId);
+                        if (parentCheckbox) {
+                            const allSubItemsChecked = item.subItems.every((subItem, subIndex) => {
+                                const subItemId = `${itemId}-sub-${subIndex}`;
+                                return checkedState[subItemId];
+                            });
+                            parentCheckbox.checked = allSubItemsChecked;
+                        }
+                    }
+                });
+            };
+
+            resetButton.addEventListener('click', () => {
+                checkedState = {};
+                localStorage.removeItem('workshopChecklist');
+                renderChecklist();
+                updateProgress();
+            });
+
+            renderChecklist();
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
